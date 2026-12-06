@@ -14,13 +14,8 @@ internal class ConfigurationWindow : Window
 
     public ConfigurationWindow() : base("High FPS Physics Fix - 設定")
     {
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new Vector2(345, 230),
-            MaximumSize = new Vector2(345, 230)
-        };
-
-        Flags |= ImGuiWindowFlags.NoResize;
+        // 大小跟著內容走:固定像素上限在字放大(字型設定而非 GlobalScale)時會切掉內容。
+        Flags |= ImGuiWindowFlags.AlwaysAutoResize;
     }
 
     public override void Draw()
@@ -37,44 +32,56 @@ internal class ConfigurationWindow : Window
 
         ImGuiHelpers.ScaledDummy(15.0f);
 
-        ImGui.Text("High FPS 修正目前為");
-        ImGui.SameLine();
-
-        if (Service.PhysicsModification.GetStatus())
+        if (!Service.PhysicsModification.IsAvailable)
         {
-            ImGui.TextColored(Green, "已啟用");
+            ImGui.TextColored(Red, Physics.UnavailableMessage);
         }
         else
         {
-            ImGui.TextColored(Red, "已停用");
-        }
-
-        if (Service.PhysicsModification.GetStatus())
-        {
-            if (ImGui.Button("停用", ImGuiHelpers.ScaledVector2(75.0f, 23.0f)))
-            {
-                Service.PhysicsModification.Disable();
-            }
-        }
-        else
-        {
-            if (ImGui.Button("啟用", ImGuiHelpers.ScaledVector2(75.0f, 23.0f)))
-            {
-                Service.PhysicsModification.Enable();
-            }
+            DrawToggle();
         }
 
         var target_fps = Service.Settings.TargetFPS;
         if (ImGui.SliderFloat("物理效果 FPS", ref target_fps, 1, 120))
         {
             Service.Settings.TargetFPS = Math.Clamp(target_fps, 1, 240);
-            Service.Settings.Save();
             Service.PhysicsModification.RecalculateExpectedFrametime();
         }
-        if (ImGui.IsItemHovered())
+
+        // 拖動期間只改記憶體,放開才寫檔(存檔是同步寫入)。
+        if (ImGui.IsItemDeactivatedAfterEdit())
         {
-            ImGui.SetTooltip("設定物理效果的目標 FPS，預設為 60。");
+            Service.Settings.Save();
         }
 
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip("設定物理效果的目標 FPS，預設為 60。\nCtrl＋點擊可直接輸入數值，最高 240。");
+        }
+    }
+
+    private static void DrawToggle()
+    {
+        ImGui.Text("High FPS 修正目前為");
+        ImGui.SameLine();
+
+        var enabled = Service.PhysicsModification.GetStatus();
+        ImGui.TextColored(enabled ? Green : Red, enabled ? "已啟用" : "已停用");
+
+        var buttonSize = new Vector2(75.0f * ImGui.GetFontSize() / 16.0f, 0);
+        if (enabled)
+        {
+            if (ImGui.Button("停用", buttonSize))
+            {
+                Service.PhysicsModification.Disable();
+            }
+        }
+        else
+        {
+            if (ImGui.Button("啟用", buttonSize))
+            {
+                Service.PhysicsModification.Enable();
+            }
+        }
     }
 }
