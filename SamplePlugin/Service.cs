@@ -16,4 +16,5 @@ internal class Service
     [PluginService] public static ICommandManager Commands { get; private set; } = null!;
     [PluginService] public static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
     [PluginService] public static IGameInteropProvider GameInteropProvider { get; private set; } = null!;
+    [PluginService] public static IPluginLog Log { get; private set; } = null!;
 }
