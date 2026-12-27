@@ -1,3 +1,5 @@
+> 本插件已於 2026-12 退役，不再更新。
+
 # High FPS Physics Fix
 
 [ItsLunaYup/xivlauncher_physics_plugin](https://github.com/ItsLunaYup/xivlauncher_physics_plugin) 的台服移植版。
